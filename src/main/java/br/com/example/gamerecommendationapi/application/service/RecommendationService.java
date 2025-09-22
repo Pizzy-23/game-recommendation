@@ -34,20 +34,16 @@ public class RecommendationService implements GetGameRecommendationsUseCase {
         boolean hasStyles = request.styles() != null && !request.styles().isEmpty();
         boolean hasGames = request.games() != null && !request.games().isEmpty();
 
-        // --- CORREÇÃO APLICADA AQUI: Declaramos a variável uma única vez ---
-        // A variável agora é final e seu valor é determinado condicionalmente na inicialização.
         final Optional<Game> baseGameFromInputOpt = hasGames 
                 ? gameDataProvider.findGameByName(request.games().get(0)) 
                 : Optional.empty();
 
-        // 1. PISTA 1: Busca baseada nos ESTILOS explícitos do usuário.
         if (hasStyles) {
             String styleSlugs = String.join(",", request.styles());
             System.out.println("Buscando " + STYLES_QUOTA + " jogos para os estilos do input: " + styleSlugs);
             gamesFromStyles = gameDataProvider.findGamesByGenres(styleSlugs, STYLES_QUOTA);
         }
 
-        // 2. PISTA 2: Busca baseada nos GÊNEROS do JOGO que o usuário forneceu.
         if (baseGameFromInputOpt.isPresent()) {
             Game baseGame = baseGameFromInputOpt.get();
             String gameGenreSlugs = baseGame.getStyles().stream()
@@ -61,11 +57,9 @@ public class RecommendationService implements GetGameRecommendationsUseCase {
                 gamesFromGameGenres = gameDataProvider.findGamesByGenres(gameGenreSlugs, quotaForThisSearch);
             }
         } else if (hasGames) {
-            // Log apenas se o usuário tentou buscar um jogo e ele não foi encontrado
              System.err.println("Jogo '" + request.games().get(0) + "' não foi encontrado.");
         }
         
-        // 3. COMBINAÇÃO E FILTRAGEM
         Map<Long, Game> combinedGamesMap = new LinkedHashMap<>();
         gamesFromStyles.forEach(game -> combinedGamesMap.put(game.getId(), game));
         gamesFromGameGenres.forEach(game -> combinedGamesMap.putIfAbsent(game.getId(), game));
@@ -73,7 +67,6 @@ public class RecommendationService implements GetGameRecommendationsUseCase {
         List<Game> combinedGames = new ArrayList<>(combinedGamesMap.values());
         
         return combinedGames.stream()
-                // A lógica do filtro continua a mesma e agora funciona, pois baseGameFromInputOpt é final.
                 .filter(game -> baseGameFromInputOpt.isEmpty() || !game.getId().equals(baseGameFromInputOpt.get().getId()))
                 .filter(game -> meetsMinimumRequirements(game, userSystem))
                 .map(gameMapper::toResponse)

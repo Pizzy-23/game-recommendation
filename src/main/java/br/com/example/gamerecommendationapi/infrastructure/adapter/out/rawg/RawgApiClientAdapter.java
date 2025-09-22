@@ -4,12 +4,12 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestTemplate;
 
-@Component // Usaremos @Component aqui porque ele é uma implementação concreta de infra.
+@Component 
 public class RawgApiClientAdapter {
 
     private final RestTemplate restTemplate;
 
-    @Value("${rawg.api.key}") // Puxa a chave do application.properties
+    @Value("${rawg.api.key}") 
     private String apiKey;
 
     private final String RAWG_API_URL = "https://api.rawg.io/api";
@@ -21,8 +21,6 @@ public class RawgApiClientAdapter {
     public void buscarJogoPorNome(String nomeJogo) {
         String url = RAWG_API_URL + "/games?key=" + apiKey + "&search=" + nomeJogo;
 
-        // Aqui você faria a chamada e mapearia a resposta para seu DTO
-        // Ex: RawgGameSearchResponseDto response = restTemplate.getForObject(url, RawgGameSearchResponseDto.class);
         System.out.println("Chamando URL: " + url);
     }
 }
